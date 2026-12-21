@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto Comic Translator - Studio Penerjemah & API Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Ambient background glow elements -->
+  <div class="ambient-glow glow-cyan"></div>
+  <div class="ambient-glow glow-purple"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <path d="M12 6l-2 4h4l-2 4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Auto Comic Translator Studio</h1>
+          <p class="brand-subtitle">Cloud Multimodal Vision &bull; Local Smart Inpaint &bull; Webtoon Localizer</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="app-nav-tabs">
+        <button id="tab-btn-studio" class="nav-tab active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Studio Penerjemah
+        </button>
+        <button id="tab-btn-sorter" class="nav-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Susun & Baca Panel
+        </button>
+        <button id="tab-btn-monitor" class="nav-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          Monitor API & Kuota
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div id="system-status-pill" class="status-pill status-ready">
+          <span class="status-dot"></span>
+          <span id="system-status-text">Studio Siap</span>
+        </div>
+        <button id="btn-quick-read" class="btn btn-primary btn-sm" title="Buka Pembaca Webtoon Vertikal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 1-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Baca Webtoon
+        </button>
+        <button id="btn-open-output-folder" class="btn btn-secondary btn-sm" title="Buka folder hasil output di Windows Explorer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Folder Output
+        </button>
+      </div>
+    </header>
+
+    <!-- =============================================================== -->
+    <!-- TAB 1: STUDIO PENERJEMAH (TRANSLATE STUDIO)                     -->
+    <!-- =============================================================== -->
+    <div id="view-studio" class="view-tab-content active">
+      <div class="studio-layout">
+        <!-- Left Column: Source Selection & Parameters -->
+        <section class="section-card glass-panel studio-controls-panel">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Pilih Sumber Gambar</h2>
+              <p class="section-subtitle">Pilih file lokal di folder input, upload gambar, atau masukkan link webtoon.</p>
+            </div>
+          </div>
+
+          <!-- Input Mode Switcher -->
+          <div class="input-mode-selector">
+            <button class="mode-pill active" data-mode="file">
+              <span>🖼️ File Input</span>
+            </button>
+            <button class="mode-pill" data-mode="all">
+              <span>📚 Semua (Batch)</span>
+            </button>
+            <button class="mode-pill" data-mode="upload">
+              <span>⬆️ Upload Baru</span>
+            </button>
+            <button class="mode-pill" data-mode="url">
+              <span>🌐 Link Webtoon</span>
+            </button>
+          </div>
+
+          <!-- Mode Form 1: File from input/ -->
+          <div id="mode-container-file" class="mode-container">
+            <div class="form-group">
+              <label for="select-input-file" class="form-label">Pilih Gambar dari Folder 'input/':</label>
+              <div class="select-with-refresh">
+                <select id="select-input-file" class="select-field">
+                  <option value="">Memuat daftar gambar...</option>
+                </select>
+                <button id="btn-refresh-input-files" class="btn btn-outline btn-sm" title="Perbarui daftar file">🔄</button>
+              </div>
+            </div>
+
+            <!-- Input Preview Thumbnail -->
+            <div id="input-thumbnail-box" class="thumbnail-preview-box hidden">
+              <div class="thumbnail-header">
+                <span id="input-thumbnail-name" class="text-sm font-semibold text-truncate">preview.jpg</span>
+                <span id="input-thumbnail-size" class="latency-chip">0 MB</span>
+              </div>
+              <div class="thumbnail-img-wrap">
+                <img id="input-thumbnail-img" src="" alt="Thumbnail preview">
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode Form 2: Batch All Input -->
+          <div id="mode-container-all" class="mode-container hidden">
+            <div class="info-alert-box">
+              <span class="alert-icon">ℹ️</span>
+              <div>
+                <strong>Batch Mode:</strong>
+                <p>Semua gambar di dalam folder <code class="code-tag">input/</code> akan diterjemahkan secara berurutan satu per satu.</p>
+              </div>
+            </div>
+            <div id="all-files-summary" class="metric-desc mt-2">Ditemukan: - file gambar</div>
+          </div>
+
+          <!-- Mode Form 3: Upload New Image -->
+          <div id="mode-container-upload" class="mode-container hidden">
+            <div id="dropzone" class="dropzone-box">
+              <input type="file" id="file-upload-input" accept="image/*" class="file-hidden">
+              <div class="dropzone-content">
+                <div class="dropzone-icon">📁</div>
+                <div class="dropzone-title">Klik atau Drag & Drop Gambar ke Sini</div>
+                <div class="dropzone-sub">Mendukung format PNG, JPG, JPEG, WEBP</div>
+              </div>
+            </div>
+            <div id="upload-status-box" class="upload-status hidden">
+              <span id="upload-filename" class="font-semibold">-</span>
+              <span id="upload-progress-text" class="text-emerald">Siap</span>
+            </div>
+          </div>
+
+          <!-- Mode Form 4: URL Scraper -->
+          <div id="mode-container-url" class="mode-container hidden">
+            <div class="form-group">
+              <label for="input-url-target" class="form-label">Masukkan Link URL Chapter / Gambar Webtoon:</label>
+              <input type="url" id="input-url-target" class="input-field" placeholder="https://example.com/chapter-114 atau link gambar .jpg">
+              <span class="form-help">Sistem otomatis mengekstrak & mendownload seluruh panel komik dari link webpage atau gambar.</span>
+            </div>
+            <div class="cf-options-card">
+              <div class="cf-card-header">
+                <span class="badge badge-emerald">🛡️ Cloudflare Smart Bypass</span>
+              </div>
+              <p class="text-xs text-muted mt-1">Otomatis menembus bot-check TLS. Jika situs meminta verifikasi centang ("Verify you are human"), browser akan terbuka otomatis agar Anda dapat menceklisnya.</p>
+              <label class="checkbox-label mt-2">
+                <input type="checkbox" id="check-cf-manual" checked>
+                <span>Buka browser otomatis untuk ceklis manual jika Cloudflare terdeteksi</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Translation Settings Accordion / Box -->
+          <div class="advanced-settings-box">
+            <h3 class="box-subtitle">⚙️ Pengaturan Terjemahan</h3>
+
+            <div class="form-group">
+              <label for="studio-model-select" class="form-label">Model Gemini Vision:</label>
+              <select id="studio-model-select" class="select-field">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="studio-provider-select" class="form-label">Provider Terjemahan:</label>
+              <select id="studio-provider-select" class="select-field">
+                <option value="auto">Auto Rollback (Gemini &rarr; DeepL &rarr; MyMemory) [Rekomendasi]</option>
+                <option value="gemini">Gemini Multimodal Only</option>
+                <option value="deepl">DeepL API Only</option>
+                <option value="mymemory">MyMemory Free Only</option>
+              </select>
+            </div>
+
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="check-re-stitch" checked>
+                <span>Jahit kembali menjadi 1 webtoon panjang (Seamless Stitch)</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="check-create-cbz">
+                <span>Otomatis buat arsip komik digital (.cbz)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Primary Translation Trigger -->
+          <div class="translate-actions-box">
+            <button id="btn-start-translate" class="btn btn-primary full-width btn-lg">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Mulai Terjemahkan Komik</span>
+            </button>
+            <button id="btn-cancel-translate" class="btn btn-danger full-width btn-lg hidden">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/></svg>
+              <span>Hentikan Proses</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Column: Live Progress, Stepper, Terminal Logs & Output Viewer -->
+        <section class="section-card glass-panel studio-monitor-panel">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Status Proses Terjemahan</h2>
+              <p class="section-subtitle" id="studio-subtitle-status">Menunggu perintah...</p>
+            </div>
+            <div class="timer-badge" id="studio-timer">0.0s</div>
+          </div>
+
+          <!-- Progress Bar & Stepper -->
+          <div class="progress-container">
+            <div class="progress-bar-wrap big-bar">
+              <div id="studio-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-meta-row">
+              <span id="studio-stage-label" class="stage-text">Tahap: Idle</span>
+              <span id="studio-pct-label" class="pct-text">0%</span>
+            </div>
+
+            <!-- Stepper Indicators -->
+            <div class="pipeline-stepper">
+              <div class="step-item" id="step-slice">
+                <div class="step-dot">1</div>
+                <div class="step-name">Slice</div>
+              </div>
+              <div class="step-line"></div>
+              <div class="step-item" id="step-ocr">
+                <div class="step-dot">2</div>
+                <div class="step-name">Gemini OCR</div>
+              </div>
+              <div class="step-line"></div>
+              <div class="step-item" id="step-clean">
+                <div class="step-dot">3</div>
+                <div class="step-name">Inpaint</div>
+              </div>
+              <div class="step-line"></div>
+              <div class="step-item" id="step-typeset">
+                <div class="step-dot">4</div>
+                <div class="step-name">Typeset</div>
+              </div>
+              <div class="step-line"></div>
+              <div class="step-item" id="step-stitch">
+                <div class="step-dot">5</div>
+                <div class="step-name">Selesai</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Terminal Output Console -->
+          <div class="console-box">
+            <div class="console-header">
+              <span class="console-title">💻 Activity & Translation Logs</span>
+              <button id="btn-clear-logs" class="btn btn-xs btn-ghost">Bersihkan</button>
+            </div>
+            <div id="console-logs-container" class="console-body">
+              <div class="log-line log-info"><span class="log-time">[00:00:00]</span> Sistem siap. Pilih gambar dan klik "Mulai Terjemahkan Komik".</div>
+            </div>
+          </div>
+
+          <!-- Result Gallery & Preview -->
+          <div class="output-gallery-section">
+            <div class="gallery-header">
+              <h3 class="box-subtitle">📁 Hasil Terjemahan (Folder Output)</h3>
+              <button id="btn-refresh-output-files" class="btn btn-xs btn-outline">🔄 Refresh</button>
+            </div>
+
+            <div id="output-files-grid" class="output-grid">
+              <div class="skeleton-loader">Belum ada hasil terjemahan baru.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- TAB 2: SUSUN & URUTKAN PANEL (PANEL SORTER & ORGANIZER)         -->
+    <!-- =============================================================== -->
+    <div id="view-sorter" class="view-tab-content">
+      <div class="sorter-layout">
+        <!-- Top Toolbar Card -->
+        <section class="section-card glass-panel sorter-header-panel">
+          <div class="sorter-header-row">
+            <div>
+              <h2 class="section-title">🎨 Susun & Urutkan Panel Komik</h2>
+              <p class="section-subtitle">Upload banyak panel atau ambil dari chapter output, lalu atur urutan panelnya jika ada yang tertukar (misal panel 3 ke posisi 6) sebelum ditampilkan sebagai Webtoon vertikal.</p>
+            </div>
+            <div class="sorter-main-actions">
+              <button id="btn-sorter-view-webtoon" class="btn btn-primary btn-lg pulse-glow" title="Tampilkan semua panel tersusun rapi sebagai Webtoon vertikal">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 1-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span>📖 Tampilkan Webtoon Vertikal</span>
+              </button>
+              <button id="btn-sorter-download-zip" class="btn btn-outline btn-md" title="Download semua panel sesuai urutan yang telah dirapikan sebagai ZIP">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>📦 Download Urutan (ZIP)</span>
+              </button>
+              <button id="btn-sorter-reverse" class="btn btn-secondary btn-sm" title="Balik urutan (panel 1 jadi panel terakhir)">
+                <span>🔄 Balik Urutan</span>
+              </button>
+              <button id="btn-sorter-clear" class="btn btn-ghost btn-sm text-rose" title="Bersihkan semua panel">
+                <span>🗑️ Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dual Source Options -->
+          <div class="sorter-sources-grid">
+            <!-- Source 1: Manual Multi-file Upload -->
+            <div class="sorter-source-box">
+              <div class="sorter-source-header">
+                <span class="source-icon">⬆️</span>
+                <strong>Opsi 1: Upload Manual dari Komputer</strong>
+              </div>
+              <p class="text-xs text-muted mb-2">Bisa pilih sekaligus 10, 20, 50 file gambar panel (JPG/PNG/WEBP). Gambar langsung dimuat tanpa antri.</p>
+              <div id="sorter-dropzone" class="sorter-dropzone">
+                <input type="file" id="sorter-file-input" multiple accept="image/*" class="file-hidden">
+                <span class="dropzone-text">📂 Klik untuk Memilih File atau Drag & Drop Gambar ke Sini</span>
+              </div>
+            </div>
+
+            <!-- Source 2: Load from Output/Input Folder -->
+            <div class="sorter-source-box">
+              <div class="sorter-source-header">
+                <span class="source-icon">📁</span>
+                <strong>Opsi 2: Ambil dari Folder Chapter yang Ada</strong>
+              </div>
+              <p class="text-xs text-muted mb-2">Pilih folder hasil terjemahan dari 'output/' atau 'input/' untuk langsung dirapikan.</p>
+              <div class="sorter-folder-load-row">
+                <select id="sorter-chapter-select" class="select-field">
+                  <option value="">Memuat daftar chapter...</option>
+                </select>
+                <button id="btn-sorter-load-chapter" class="btn btn-primary btn-sm">Muat ke Sorter</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sorter Status & Counter bar -->
+          <div class="sorter-meta-bar">
+            <div class="sorter-counter-badge">
+              Total Panel: <strong id="sorter-count-label">0</strong> panel
+            </div>
+            <div class="sorter-tip">
+              💡 <em>Tips: Tarik kartu panel untuk memindahkan posisi, atau ubah angka nomor urutnya langsung, atau gunakan panah ⬅️ / ➡️.</em>
+            </div>
+          </div>
+        </section>
+
+        <!-- Drag & Drop / Reorderable Panels Grid -->
+        <section class="section-card glass-panel sorter-grid-panel">
+          <div id="sorter-panels-grid" class="sorter-panels-grid">
+            <!-- Empty state placeholder -->
+            <div id="sorter-empty-state" class="sorter-empty-state">
+              <div class="empty-icon">🖼️</div>
+              <h3 class="empty-title">Belum Ada Panel yang Dimuat</h3>
+              <p class="empty-desc">Pilih file gambar dari komputer (Opsi 1) atau pilih chapter komik (Opsi 2) di atas untuk mulai menyusun urutan panel.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- TAB 3: MONITOR API & KUOTA (HEALTH MONITOR & .ENV)              -->
+    <!-- =============================================================== -->
+    <div id="view-monitor" class="view-tab-content">
+      <!-- Key Metrics Grid -->
+      <section class="metrics-grid">
+        <div class="metric-card glass-panel">
+          <div class="metric-header">
+            <span class="metric-label">Gemini API Keys</span>
+            <span class="metric-icon cyan">🔑</span>
+          </div>
+          <div class="metric-value-row">
+            <span id="metric-keys-count" class="metric-value">-</span>
+            <span id="metric-keys-badge" class="badge badge-neutral">Standby</span>
+          </div>
+          <p id="metric-keys-sub" class="metric-desc">Multi-key auto rotation</p>
+        </div>
+
+        <div class="metric-card glass-panel">
+          <div class="metric-header">
+            <span class="metric-label">Model Aktif</span>
+            <span class="metric-icon purple">🧠</span>
+          </div>
+          <div class="metric-value-row">
+            <span id="metric-active-model" class="metric-value text-sm">-</span>
+            <span id="metric-model-badge" class="badge badge-success">Verified</span>
+          </div>
+          <p id="metric-model-sub" class="metric-desc">Multimodal Vision OCR</p>
+        </div>
+
+        <div class="metric-card glass-panel">
+          <div class="metric-header">
+            <span class="metric-label">DeepL Characters</span>
+            <span class="metric-icon green">📊</span>
+          </div>
+          <div class="metric-value-row">
+            <span id="metric-deepl-remaining" class="metric-value">-</span>
+            <span id="metric-deepl-badge" class="badge badge-success">Free Tier</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div id="metric-deepl-progress" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <p id="metric-deepl-sub" class="metric-desc">0% terpakai dari 1.000.000</p>
+        </div>
+
+        <div class="metric-card glass-panel">
+          <div class="metric-header">
+            <span class="metric-label">Provider Mode</span>
+            <span class="metric-icon orange">🛡️</span>
+          </div>
+          <div class="metric-value-row">
+            <span id="metric-provider-name" class="metric-value text-sm">AUTO ROLLBACK</span>
+            <span class="badge badge-cyan">Recommended</span>
+          </div>
+          <p class="metric-desc">Gemini &rarr; DeepL &rarr; MyMemory Free</p>
+        </div>
+      </section>
+
+      <!-- Monitor Main Grid: Left (Keys & Models) | Right (DeepL, Sandbox, Settings) -->
+      <div class="main-layout">
+        <!-- Left Column -->
+        <main class="content-column">
+          <!-- Gemini Keys Card Deck -->
+          <section class="section-card glass-panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Google Gemini API Keys</h2>
+                <p class="section-subtitle">Daftar kunci API yang terdaftar di <code class="code-tag">.env</code>. Sistem merotasi otomatis jika limit terjadi.</p>
+              </div>
+              <div class="flex-actions">
+                <button id="btn-check-all" class="btn btn-sm btn-primary">
+                  <svg id="icon-refresh" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                  Scan APIs
+                </button>
+                <button id="btn-open-add-key" class="btn btn-sm btn-outline">+ Tambah Key</button>
+              </div>
+            </div>
+
+            <!-- Add Key Bar -->
+            <div id="add-key-container" class="add-key-bar hidden">
+              <input type="text" id="input-new-key" class="input-field" placeholder="Masukkan Gemini API Key baru (cth: AQ.Ab8...)">
+              <button id="btn-submit-add-key" class="btn btn-sm btn-primary">Simpan ke .env</button>
+              <button id="btn-cancel-add-key" class="btn btn-sm btn-ghost">Batal</button>
+            </div>
+
+            <div id="gemini-keys-list" class="keys-list">
+              <div class="skeleton-loader">Memuat data API Keys...</div>
+            </div>
+          </section>
+
+          <!-- Model Matrix -->
+          <section class="section-card glass-panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Model Health & Quota Matrix</h2>
+                <p class="section-subtitle">Status responsivitas dan batas kuota (429/200) untuk model Gemini pada key aktif.</p>
+              </div>
+              <span class="badge badge-info" id="matrix-timestamp">Live Status</span>
+            </div>
+
+            <div class="models-grid" id="models-matrix-grid">
+              <!-- Rendered dynamically -->
+            </div>
+          </section>
+        </main>
+
+        <!-- Right Column -->
+        <aside class="sidebar-column">
+          <!-- DeepL & MyMemory -->
+          <section class="section-card glass-panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Penerjemah Sekunder & Backup</h2>
+                <p class="section-subtitle">Fallback otomatis saat Gemini sibuk atau kena limit.</p>
+              </div>
+            </div>
+
+            <!-- DeepL -->
+            <div class="provider-subcard" id="deepl-card">
+              <div class="provider-subcard-header">
+                <div class="provider-title-group">
+                  <span class="provider-badge deepl-badge">DeepL</span>
+                  <span id="deepl-tier-label" class="provider-tier">Free API</span>
+                </div>
+                <span id="deepl-status-badge" class="badge badge-neutral">Checking...</span>
+              </div>
+              <div class="deepl-usage-box">
+                <div class="usage-stats-row">
+                  <span class="usage-stat-label">Penggunaan Karakter:</span>
+                  <span id="deepl-usage-numbers" class="usage-stat-val">0 / 1.000.000</span>
+                </div>
+                <div class="progress-bar-wrap big-bar">
+                  <div id="deepl-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+                </div>
+                <div class="usage-footer-row">
+                  <span id="deepl-pct-text">0.0% digunakan</span>
+                  <span id="deepl-remaining-text" class="text-emerald">1.000.000 tersisa</span>
+                </div>
+              </div>
+              <div class="card-footer-actions">
+                <span id="deepl-latency-chip" class="latency-chip">- ms</span>
+                <button id="btn-test-deepl" class="btn btn-xs btn-outline">Uji DeepL</button>
+              </div>
+            </div>
+
+            <!-- MyMemory -->
+            <div class="provider-subcard" id="mymemory-card">
+              <div class="provider-subcard-header">
+                <div class="provider-title-group">
+                  <span class="provider-badge mymemory-badge">MyMemory</span>
+                  <span class="provider-tier">Gratis 100% (No Key)</span>
+                </div>
+                <span id="mymemory-status-badge" class="badge badge-neutral">Standby</span>
+              </div>
+              <p class="provider-desc">Penerjemah terbuka global sebagai jaring pengaman terakhir jika semua API Key habis.</p>
+              <div class="card-footer-actions">
+                <span id="mymemory-latency-chip" class="latency-chip">- ms</span>
+                <button id="btn-test-mymemory" class="btn btn-xs btn-outline">Uji MyMemory</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sandbox -->
+          <section class="section-card glass-panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Translation Sandbox</h2>
+                <p class="section-subtitle">Uji coba langsung terjemahan teks dialog komik.</p>
+              </div>
+            </div>
+
+            <div class="sample-chips-row">
+              <span class="sample-label">Contoh:</span>
+              <button class="chip-btn" data-text="안녕 세상아">"안녕 세상아"</button>
+              <button class="chip-btn" data-text="뭐라고? 말도 안 돼!">"말도 안 돼!"</button>
+              <button class="chip-btn" data-text="어서 도망쳐, 위험해!">"어서 도망쳐!"</button>
+            </div>
+
+            <div class="sandbox-form">
+              <textarea id="sandbox-input" class="textarea-field" rows="2" placeholder="Ketik teks dialog...">안녕 세상아</textarea>
+              <div class="sandbox-controls">
+                <select id="sandbox-provider" class="select-field">
+                  <option value="gemini">Gemini</option>
+                  <option value="deepl">DeepL</option>
+                  <option value="mymemory">MyMemory</option>
+                </select>
+                <select id="sandbox-model" class="select-field"></select>
+                <button id="btn-run-sandbox" class="btn btn-primary"><span>Terjemahkan</span></button>
+              </div>
+              <div id="sandbox-output-box" class="sandbox-output hidden">
+                <div class="output-header">
+                  <span id="sandbox-result-provider" class="badge badge-cyan">Hasil</span>
+                  <span id="sandbox-result-latency" class="latency-chip">0 ms</span>
+                </div>
+                <div id="sandbox-result-text" class="output-text"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- .env Settings Form -->
+          <section class="section-card glass-panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Pengaturan File .env</h2>
+                <p class="section-subtitle">Perbarui konfigurasi tanpa edit manual.</p>
+              </div>
+              <button id="btn-auto-optimize" class="btn btn-xs btn-secondary">⚡ Auto-Optimize</button>
+            </div>
+
+            <form id="env-settings-form" class="settings-form">
+              <div class="form-group">
+                <label for="env-model-select" class="form-label">Model Utama (MODEL_NAME)</label>
+                <select id="env-model-select" class="select-field"></select>
+              </div>
+              <div class="form-group">
+                <label for="env-provider-select" class="form-label">Provider Terjemahan</label>
+                <select id="env-provider-select" class="select-field">
+                  <option value="auto">Auto Rollback (Gemini &rarr; DeepL &rarr; MyMemory)</option>
+                  <option value="gemini">Gemini Only</option>
+                  <option value="deepl">DeepL Only</option>
+                  <option value="mymemory">MyMemory Only</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="env-target-lang" class="form-label">Bahasa Sasaran</label>
+                <input type="text" id="env-target-lang" class="input-field" value="Indonesian">
+              </div>
+              <div class="form-group">
+                <label for="env-deepl-key" class="form-label">DeepL API Key</label>
+                <input type="password" id="env-deepl-key" class="input-field">
+              </div>
+              <button type="submit" id="btn-save-env" class="btn btn-success full-width">Simpan ke .env</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- FULLSCREEN WEBTOON VERTICAL SCROLL READER                       -->
+  <!-- =============================================================== -->
+  <div id="webtoon-reader-overlay" class="webtoon-reader-overlay hidden">
+    <!-- Top Floating Toolbar -->
+    <header class="reader-topbar glass-panel">
+      <div class="reader-topbar-left">
+        <button id="btn-close-reader" class="btn btn-sm btn-ghost" title="Tutup pembaca (Esc)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Kembali
+        </button>
+        <div class="reader-chapter-selector-wrap">
+          <label for="reader-chapter-select" class="reader-label-tiny">Chapter:</label>
+          <select id="reader-chapter-select" class="select-field reader-select">
+            <option value="">Memuat chapter...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="reader-topbar-center">
+        <div id="reader-counter-pill" class="reader-counter-pill">
+          📖 Panel <span id="reader-current-index">1</span> / <span id="reader-total-panels">0</span>
+        </div>
+        <div class="reader-zoom-wrap">
+          <label for="reader-width-select" class="reader-label-tiny">Lebar:</label>
+          <select id="reader-width-select" class="select-field reader-select-sm">
+            <option value="720px">720px (Standar)</option>
+            <option value="840px" selected>840px (Nyaman)</option>
+            <option value="1000px">1000px (Lebar)</option>
+            <option value="100%">100% (Penuh)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="reader-topbar-right">
+        <button id="btn-reader-edit-order" class="btn btn-sm btn-secondary" title="Buka panel sorter untuk rapikan urutan panel">
+          🛠️ Rapikan Urutan
+        </button>
+        <button id="btn-reader-download-zip" class="btn btn-sm btn-primary" title="Download semua panel chapter ini sebagai file ZIP">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Chapter (ZIP)
+        </button>
+        <button id="btn-reader-top" class="btn btn-sm btn-outline" title="Scroll ke Paling Atas">⬆️ Atas</button>
+        <button id="btn-reader-bottom" class="btn btn-sm btn-outline" title="Scroll ke Paling Bawah">⬇️ Bawah</button>
+        <button id="btn-reader-fs" class="btn btn-sm btn-ghost" title="Layar Penuh (F11)">⛶</button>
+      </div>
+    </header>
+
+    <!-- Scrollable Continuous Vertical Strip -->
+    <main id="reader-scroll-container" class="reader-scroll-container">
+      <div id="reader-strip" class="reader-strip" style="max-width: 840px;">
+        <!-- Images dynamically inserted here -->
+        <div class="reader-loading">
+          <div class="spinner"></div>
+          <p>Memuat panel komik...</p>
+        </div>
+      </div>
+
+      <!-- End of Chapter Card -->
+      <div id="reader-end-card" class="reader-end-card hidden">
+        <div class="end-card-content glass-panel">
+          <span class="end-card-icon">🎉</span>
+          <h3 class="end-card-title">Akhir Chapter</h3>
+          <p class="end-card-subtitle">Semua panel terjemahan telah selesai ditampilkan.</p>
+          <div class="end-card-actions">
+            <button id="btn-end-card-top" class="btn btn-outline btn-sm">⬆️ Kembali ke Atas</button>
+            <button id="btn-end-card-download" class="btn btn-primary btn-sm">📦 Download Chapter (ZIP)</button>
+            <button id="btn-end-card-close" class="btn btn-ghost btn-sm">Kembali ke Studio</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Fast Scroll Controls -->
+    <aside class="reader-floating-nav">
+      <button id="btn-reader-float-top" class="floating-btn" title="Scroll ke Atas">▲</button>
+      <button id="btn-reader-float-bottom" class="floating-btn" title="Scroll ke Bawah">▼</button>
+    </aside>
+  </div>
+
+  <!-- Image Viewer Modal (Full Preview) -->
+  <dialog id="image-modal" class="image-modal">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <span id="modal-title" class="font-bold">Preview Gambar</span>
+        <button id="btn-close-modal" class="btn btn-sm btn-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="modal-img" src="" alt="Full view">
+      </div>
+      <div class="modal-footer">
+        <a id="modal-download-btn" href="" download class="btn btn-sm btn-primary">⬇️ Download</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
